@@ -1,1 +1,0 @@
-font=ctk.CTkFont("monospace", 14, "bold")
