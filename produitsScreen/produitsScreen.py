@@ -231,7 +231,6 @@ class proScreen(ctk.CTkFrame):
         self.msgJob = self.after(3000, lambda: self.statusLabel.configure(text=""))
 
     def destroy(self):
-        # نلغيو الـ after باش ما يوقعش خطأ ملي نبدلو الشاشة
         if self.msgJob:
             self.after_cancel(self.msgJob)
         super().destroy()

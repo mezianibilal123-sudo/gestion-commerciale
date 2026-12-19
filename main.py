@@ -3,6 +3,7 @@ from tkinter import ttk
 
 from data_base.connect import Database
 
+from dashboardScreen.dashboardScreen import dashScreen
 from categoriesScreen.categoriesScreen import catScreen
 from produitsScreen.produitsScreen import proScreen
 from stockScreen.stockScreen import StockScreen
@@ -10,17 +11,17 @@ from commandesScreen.commandesScreen import comScreen
 from facturesScreen.facturesScreen import factScreen
 from ventesScreen.ventesScreen import ventScreen
 from clientsScreen.clientScreen import clientScreen
+from analysisScreen.analysisScreen import anaScreen
 
 
-# ===== theme dyal customtkinter (خاص يتحط قبل إنشاء النافذة) =====
-ctk.set_appearance_mode("dark")            # "dark" | "light" | "system"
-ctk.set_default_color_theme("dark-blue")   # "blue" | "green" | "dark-blue"
+
+ctk.set_appearance_mode("dark")            
+ctk.set_default_color_theme("dark-blue")  
 
 root = ctk.CTk()
-root.geometry("600x650")
+root.geometry("1200x700")
 
-# ===== ألوان كنجيبوها من الـ theme باش الـ Treeview يتبع نفس الألوان =====
-# كل لون فـ الـ theme هو tuple: (light, dark) → الفهرس 1 هو dark
+
 frameColor = ctk.ThemeManager.theme["CTkFrame"]["fg_color"][1]
 buttonColor = ctk.ThemeManager.theme["CTkButton"]["fg_color"][1]
 hoverColor = ctk.ThemeManager.theme["CTkButton"]["hover_color"][1]
@@ -86,6 +87,13 @@ def cleanRigthScreen():
 
 
 #========= left frame content =======
+
+def dashboardEvent():
+    cleanRigthScreen()
+    global rightcontent
+    rightcontent = dashScreen(rightFrame)
+    rightcontent.grid(row=0, column=0, sticky="nsew")
+
     #firet button in the lift side
 def categoriesEvent():
     cleanRigthScreen()
@@ -130,6 +138,12 @@ def ventesEvent():
     rightcontent = ventScreen(rightFrame)
     rightcontent.grid(row=0, column=0, sticky="nsew")
 
+def analysisEvent():
+    cleanRigthScreen()
+    global rightcontent
+    rightcontent = anaScreen(rightFrame)
+    rightcontent.grid(row=0, column=0, sticky="nsew")
+
 
 leftFrame.columnconfigure(0, weight=1)
 
@@ -138,6 +152,13 @@ titel.grid( row=0, column=0, padx = 10, pady = (10, 30))
 
         # ----- all the left buttons ------
 
+buttonDash = ctk.CTkButton(leftFrame,
+    text="dashboard",
+    fg_color="transparent",
+    font=ctk.CTkFont("monospace", 14, "bold"),
+    command=dashboardEvent)
+buttonDash.grid(row=1, column=0, pady=(30, 10))
+
 button1 = ctk.CTkButton(
     leftFrame,
     text="catégories",
@@ -145,7 +166,7 @@ button1 = ctk.CTkButton(
     font=ctk.CTkFont("monospace", 14, "bold"),
     command = categoriesEvent
     )
-button1.grid(row=1, column=0, pady=(30,10))
+button1.grid(row=2, column=0, pady=(30,10))
 
 button2 = ctk.CTkButton(leftFrame,
     text="produits",
@@ -153,42 +174,50 @@ button2 = ctk.CTkButton(leftFrame,
     font=ctk.CTkFont("monospace", 14, "bold"),
     command = produitsEvent
     )
-button2.grid(row=2, column=0, pady=10)
+button2.grid(row=3, column=0, pady=10)
 
 button3 = ctk.CTkButton(leftFrame,
     text="stock",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=stockEvent)
-button3.grid(row=3, column=0, pady=10)
+button3.grid(row=4, column=0, pady=10)
 
 buttonClient = ctk.CTkButton(leftFrame,
     text="clients",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=clintEvent)
-buttonClient.grid(row=4, column=0, pady=10)
+buttonClient.grid(row=5, column=0, pady=10)
 
 button4 = ctk.CTkButton(leftFrame,
     text="commandes",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=commandesEvent)
-button4.grid(row=5, column=0, pady=10)
+button4.grid(row=6, column=0, pady=10)
 
 button5 = ctk.CTkButton(leftFrame,
     text="factures",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=facturesEvent)
-button5.grid(row=6, column=0, pady=10)
+button5.grid(row=7, column=0, pady=10)
 
 button6 = ctk.CTkButton(leftFrame,
     text="ventes",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=ventesEvent)
-button6.grid(row=7, column=0, pady=10)
+button6.grid(row=8, column=0, pady=10)
 
+buttonAna = ctk.CTkButton(leftFrame,
+    text="analysis",
+    fg_color="transparent",
+    font=ctk.CTkFont("monospace", 14, "bold"),
+    command=analysisEvent)
+buttonAna.grid(row=9, column=0, pady=10)
+
+dashboardEvent()
 root.mainloop()
 db.close()

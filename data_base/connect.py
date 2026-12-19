@@ -134,20 +134,22 @@ class Database:
             # -------------- facture table ++
 
     def factureTable(self):
-        query =  """
-                CREATE TABLE IF NOT EXISTS facture (
-                id_facture      INT AUTO_INCREMENT PRIMARY KEY,
-                numero_facture  VARCHAR(30) NOT NULL UNIQUE,
-                date_facture    DATE NOT NULL,
-                id_commande     INT NOT NULL UNIQUE,
-                montant_total   DECIMAL(12,2) NOT NULL,
-                statut_paiement ENUM('non_paye','partiel','paye') NOT NULL DEFAULT 'non_paye',
-                CONSTRAINT fk_facture_commande
-                FOREIGN KEY (id_commande) REFERENCES commande(id_commande)
-                ON UPDATE CASCADE
-                ON DELETE RESTRICT
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-                """
+        query = """
+            CREATE TABLE IF NOT EXISTS facture (
+            id_facture      INT AUTO_INCREMENT PRIMARY KEY,
+            numero_facture  VARCHAR(30) NOT NULL UNIQUE,
+            date_facture    DATE NOT NULL,
+            id_commande     INT NOT NULL UNIQUE,
+            montant_total   DECIMAL(12,2) NOT NULL,
+            statut_paiement ENUM('non_paye','partiel','paye') NOT NULL DEFAULT 'non_paye',
+            remise          DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+            mode_paiement   ENUM('especes','carte','cheque','virement') NULL DEFAULT NULL,
+            CONSTRAINT fk_facture_commande
+            FOREIGN KEY (id_commande) REFERENCES commande(id_commande)
+            ON UPDATE CASCADE
+            ON DELETE RESTRICT
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+            """
         self.runTheQuery(query, "facture")
 
         #------------- mouvement_stock ++
