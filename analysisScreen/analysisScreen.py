@@ -136,7 +136,7 @@ class anaScreen(ctk.CTkFrame):
 
         self.busy = True
         self.aiBtn.configure(state="disabled")
-        self.setText(self.rightBox, "Asking the AI... this can take several seconds.")
+        self.setText(self.rightBox, "Asking the AI... it may try several providers and take up to a minute.")
         self.setStatus("Asking the AI...")
 
         threading.Thread(target=self.worker, args=(prompt,), daemon=True).start()
@@ -162,8 +162,8 @@ class anaScreen(ctk.CTkFrame):
             self.setText(self.rightBox, text)
             self.setStatus("AI analysis ready. Always double-check it against the calculated findings.")
         else:
-            self.setText(self.rightBox, "")
-            self.setStatus(text, ok=False)
+            self.setText(self.rightBox, text)            
+            self.setStatus("AI unavailable. The calculated findings on the left are still valid.", ok=False)
 
     def destroy(self):
         # Cancel the timer so switching screens does not cause an error

@@ -25,7 +25,7 @@ class ProductDb(Database):
             conn.close()
 
 
-    def UpdatePro(self, productId, newReference, newDesignation, newPrixV, newPrixCH, newSeuil, newStock, newCategories):
+    def UpdatePro(self, productId, newReference, newDesignation, newPrixV, newPrixCH, newStock, newSeuil, newCategories):
         conn = self.connect()
         if not conn:
             return False
@@ -33,7 +33,7 @@ class ProductDb(Database):
             cursor = conn.cursor()
             #the sql is not like the database=======
             sql = "UPDATE produit SET reference = %s, designation = %s, prix_achat = %s, prix_vente = %s, quantite_stock = %s, seuil_alerte = %s, id_categorie = %s WHERE id_produit = %s"
-            cursor.execute(sql, (newReference, newDesignation, newPrixV, newPrixCH, newSeuil, newStock, newCategories, productId))
+            cursor.execute(sql, (newReference, newDesignation, newPrixCH, newPrixV, newStock, newSeuil, newCategories, productId))
             conn.commit()
             return True
         except Exception as e:
@@ -60,6 +60,8 @@ class ProductDb(Database):
         except Exception as e:
             print(f"Error occurred while searching products: {e}")
             return []
+        finally:
+            conn.close()
 
     def addPro(self, reference, designation, prix_achat, prix_vente, seuil_alerte, quantite_stock, id_categorie):
         conn = self.connect()
@@ -67,8 +69,8 @@ class ProductDb(Database):
             return False
         try:
             cursor = conn.cursor()
-            sql = "INSERT INTO produit (reference, designation, prix_achat, prix_vente, seuil_alerte, quantite_stock, id_categorie) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-            cursor.execute(sql, (reference, designation, prix_achat, prix_vente, seuil_alerte, quantite_stock, id_categorie))
+            sql = "INSERT INTO produit (reference, designation, prix_achat, prix_vente, quantite_stock, seuil_alerte, id_categorie) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+            cursor.execute(sql, (reference, designation, prix_achat, prix_vente, quantite_stock,  seuil_alerte, id_categorie))
             conn.commit()
             return True
         except Exception as e:

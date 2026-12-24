@@ -312,13 +312,22 @@ class proScreen(ctk.CTkFrame):
         data = self.readForm()
         if data is None:
             return
-        if self.proDb.addPro(*data):
+        reference, designation, prixAchat, prixVente, seuil, stock, catId = data
+        ok = self.proDb.addPro(
+            reference=reference,
+            designation=designation,
+            prix_achat=prixAchat,
+            prix_vente=prixVente,
+            seuil_alerte=seuil,
+            quantite_stock=stock,
+            id_categorie=catId,
+        )
+        if ok:
             self.clearForm()
             self.refresh()
             self.showMessage("Produit ajouté.")
         else:
             self.showMessage("Échec de l'ajout (référence déjà utilisée ?).", ok=False)
-
     def updateBntRun(self):
         if self.selectedId is None:
             self.showMessage("Sélectionnez un produit.", ok=False)
@@ -326,7 +335,17 @@ class proScreen(ctk.CTkFrame):
         data = self.readForm()
         if data is None:
             return
-        if self.proDb.UpdatePro(self.selectedId, *data):
+        reference, designation, prixAchat, prixVente, seuil, stock, catId = data
+        ok = self.proDb.UpdatePro(
+        self.selectedId,
+        newReference=reference,
+        newDesignation=designation,
+        newPrixV=prixVente,
+        newPrixCH=prixAchat,
+        newStock=stock,
+        newSeuil=seuil,
+        newCategories=catId,)
+        if ok:
             self.clearForm()
             self.refresh()
             self.showMessage("Produit modifié.")
