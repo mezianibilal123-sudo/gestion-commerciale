@@ -1,6 +1,7 @@
 from data_base.connect import Database
+from datetime import datetime, date
 
-# ---> the allowed status transitions
+# Allowed status transitions
 ALLOWED = {"en_attente": ("validee", "annulee"),
            "validee":    ("livree", "annulee"),
            "livree":     (),
@@ -10,7 +11,7 @@ class CommandDb(Database):
     def __init__(self, db_name="gestion_stock"):
         super().__init__(db_name)
 
-    # كتجيب كل الطلبيات مع اسم الزبون (الأحدث أولا)
+    # Get all orders with client name (newest first)
     def getOrders(self):
         conn = self.connect()
         if not conn:
@@ -28,7 +29,7 @@ class CommandDb(Database):
         finally:
             conn.close()
 
-        # change the status and update the stoke in the same transaction
+    # Change the status and update the stock in the same transaction
     def updateStatus(self, idCommande, newStatus):
         conn = self.connect()
         if not conn:
@@ -36,8 +37,7 @@ class CommandDb(Database):
         try:
             cursor = conn.cursor()
 
-            # 1) الحالة الحالية (مع قفل السطر) 
-            # the current status (with lock line)
+            # 1) Current status (with row lock)
             cursor.execute("SELECT statut FROM commande WHERE id_commande = %s FOR UPDATE",
                            (idCommande,))
             row = cursor.fetchone()
@@ -46,19 +46,19 @@ class CommandDb(Database):
                 return False, "Order not found."
             oldStatus = row[0]
 
-            # 2) هل الانتقال مسموح؟
+            # 2) Check if the status change is allowed
             if newStatus not in ALLOWED.get(oldStatus, ()):
                 conn.rollback()
                 return False, f"Cannot change status from {oldStatus} to {newStatus}."
 
-            # 3) سطور الطلبية
+            # 3) Order items
             cursor.execute(
                 "SELECT l.id_produit, l.quantite, p.designation "
                 "FROM ligne_commande l JOIN produit p ON l.id_produit = p.id_produit "
                 "WHERE l.id_commande = %s", (idCommande,))
             lines = cursor.fetchall()
 
-            # 4) المخزون
+            # 4) Stock update
             if newStatus == "validee":
                 for idProduit, quantite, designation in lines:
                     cursor.execute(
@@ -83,7 +83,7 @@ class CommandDb(Database):
                         "VALUES (%s, 'entree', %s, %s)",
                         (idProduit, quantite, f"Annulation commande #{idCommande}"))
 
-            # 5) الحالة الجديدة
+            # 5) Save the new status
             cursor.execute("UPDATE commande SET statut = %s WHERE id_commande = %s",
                            (newStatus, idCommande))
 
@@ -96,7 +96,7 @@ class CommandDb(Database):
         finally:
             conn.close()
 
-    # كتجيب سطور طلبية معينة مع اسم المنتج
+    # Get items for a specific order with product name
     def getOrderLines(self, idCommande):
         conn = self.connect()
         if not conn:
@@ -116,7 +116,7 @@ class CommandDb(Database):
         finally:
             conn.close()
 
-    def createOrder(self, idClient, lines):
+    def createOrder(self, idClient, lines, orderDate=None):
 
         if not lines:
             return False, "the order had no lines"
@@ -127,10 +127,14 @@ class CommandDb(Database):
         
         try:
             cursor = conn.cursor()
-            total =round(sum(line[4] for line  in lines), 2)
-            cursor.execute( "INSERT INTO commande (date_commande, id_client, statut, total) "
-                "VALUES (NOW(), %s, %s, %s)",
-                (idClient, "en_attente", total))
+            total = round(sum(line[4] for line in lines), 2)
+            # Chosen day + current time
+            orderDateTime = datetime.combine(orderDate or date.today(),
+                                             datetime.now().time().replace(microsecond=0))
+            cursor.execute(
+                "INSERT INTO commande (date_commande, id_client, statut, total) "
+                "VALUES (%s, %s, %s, %s)",
+                (orderDateTime, idClient, "en_attente", total))
             idCommande = cursor.lastrowid
 
             cursor.executemany(
@@ -146,4 +150,3 @@ class CommandDb(Database):
             return False, "Failed to save the order."
         finally:
             conn.close()
-

@@ -4,9 +4,12 @@ from tkinter import ttk, messagebox
 from commandesScreen.commandDb import CommandDb
 from produitsScreen.productDb import ProductDb
 from clientsScreen.clientDb import clientDb
+from datetime import date
+from utils.dates import parseDate
 
 from utils.periods import PERIOD_LABELS, periodStart
 from utils.periods import PERIOD_LABELS, periodStart, normalizeDate
+from utils.search import makeSearchable
 
 theme = ctk.ThemeManager.theme
 accentColor = theme["CTkButton"]["fg_color"][1]
@@ -81,9 +84,17 @@ class comScreen(ctk.CTkFrame):
         self.formCard.columnconfigure(1, weight=1)
 
         ctk.CTkLabel(self.formCard, text="New order",
-                     font=("Segoe UI", 16, "bold")).grid(row=0, column=0, columnspan=2,
-                                                         padx=15, pady=(18, 4), sticky="w")
-
+                     font=("Segoe UI", 16, "bold")).grid(row=0, column=0, padx=15,
+                                                         pady=(18, 4), sticky="w")
+        # order date + "Today" shortcut, on the same row as the title
+        self.dateBox = ctk.CTkFrame(self.formCard, fg_color="transparent")
+        self.dateBox.grid(row=0, column=1, padx=(5, 15), pady=(18, 4), sticky="e")
+        self.dateEntry = ctk.CTkEntry(self.dateBox, width=100, height=30,
+                                      fg_color="transparent", border_width=2)
+        self.dateEntry.grid(row=0, column=0, padx=(0, 5))
+        ctk.CTkButton(self.dateBox, text="Today", width=55, height=30,
+                      command=self.setToday).grid(row=0, column=1)
+        self.setToday()
         ctk.CTkLabel(self.formCard, text="Client",
                      font=("Segoe UI", 12, "bold")).grid(row=1, column=0, columnspan=2,
                                                          padx=15, pady=(8, 2), sticky="w")
@@ -259,6 +270,10 @@ class comScreen(ctk.CTkFrame):
         self.statusFilter.configure(command=lambda choice: self.refreshOrders())
         self.dateFilter.configure(command=lambda choice: self.refreshOrders())
 
+        makeSearchable(self.clientCombo, lambda: self.clientSearchMap, "Select a client")
+        makeSearchable(self.productCombo, lambda: {k: k for k in self.productMap},
+                       "Select a product")
+
         self.refreshOrders()
         self.loadClients()
         self.loadProducts()
@@ -324,7 +339,15 @@ class comScreen(ctk.CTkFrame):
             messagebox.showwarning("Attention", "Add at least one product to the order")
             return
         
-        ok, result = self.commandDb.createOrder(idClient, self.cartRows)
+        orderDate = parseDate(self.dateEntry.get())
+        if orderDate is None:
+            messagebox.showwarning("Attention", "Order date must look like 2026-12-22.")
+            return
+        if orderDate > date.today():
+            messagebox.showwarning("Attention", "Order date cannot be in the future.")
+            return
+
+        ok, result = self.commandDb.createOrder(idClient, self.cartRows, orderDate)
         if ok:
             self.clearEntrys()
             self.refreshOrders()
@@ -418,6 +441,11 @@ class comScreen(ctk.CTkFrame):
         self.quantityEntry.delete(0, "end")
         self.cartRows = []
         self.refreshCart()
+        self.setToday()
+
+    def setToday(self):
+        self.dateEntry.delete(0, "end")
+        self.dateEntry.insert(0, date.today().isoformat())
 
     def onSelectedLineTable(self, event):  
         line = self.cartTable.selection()
@@ -446,11 +474,13 @@ class comScreen(ctk.CTkFrame):
                                             f"{float(row[2]):.2f}", f"{float(row[3]):.2f}"),
                                     tags=("odd" if i % 2 else "even",))
             
-        
     def loadClients(self):
         self.clientMap = {}
+        self.clientSearchMap = {}
         for row in self.clientDb.getClients():
-            self.clientMap[f"{row[1]} (#{row[0]})"] = row[0]       # now the name #id is a kay and the real ID id the value
+            shown = f"{row[1]} (#{row[0]})"
+            self.clientMap[shown] = row[0]
+            self.clientSearchMap[shown] = f"{shown} {row[2] or ''}"   # name, id, phone
 
         names = list(self.clientMap.keys())
         self.clientCombo.configure(values=names if names else ["no clients"])

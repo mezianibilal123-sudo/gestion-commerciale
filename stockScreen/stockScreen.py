@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from tkinter import ttk, messagebox
+from utils.search import makeSearchable
 
 from stockScreen.stockDb import StockDb
 
@@ -197,7 +198,8 @@ class StockScreen(ctk.CTkFrame):
         self.loadProducts()
         self.refreshStock()
         self.refreshMovements()
-        
+        makeSearchable(self.productcombo, lambda: {k: k for k in self.productMap},
+                       "Select a product")
 
 
     def stockStatus(self, quantity, threshold):

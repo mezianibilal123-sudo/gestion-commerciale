@@ -14,7 +14,6 @@ from clientsScreen.clientScreen import clientScreen
 from analysisScreen.analysisScreen import anaScreen
 
 
-
 ctk.set_appearance_mode("dark")            
 ctk.set_default_color_theme("dark-blue")  
 
@@ -52,7 +51,7 @@ style.map("Treeview",
 db = Database()
 conn = db.connect()
 
-      # --- create all the tables in the gestion_stock database
+      # Create all tables in the gestion_stock database
 db.categorieTable()
 db.produitTable()
 db.clientTable()
@@ -60,9 +59,6 @@ db.commandeTable()
 db.ligne_commandeTable()
 db.factureTable()
 db.mouvement_stockTable()
-
-
-
 
 root.columnconfigure(0, weight=0)
 root.columnconfigure(1, weight=1)
@@ -86,7 +82,7 @@ def cleanRigthScreen():
         content.destroy()
 
 
-#========= left frame content =======
+# Left sidebar content
 
 def dashboardEvent():
     cleanRigthScreen()
@@ -94,14 +90,14 @@ def dashboardEvent():
     rightcontent = dashScreen(rightFrame)
     rightcontent.grid(row=0, column=0, sticky="nsew")
 
-    #firet button in the lift side
+    # First button on the left side
 def categoriesEvent():
     cleanRigthScreen()
     global rightcontent
     rightcontent = catScreen(rightFrame)
     rightcontent.grid(row=0, column=0, sticky="nsew")
 
-    #second button in the left side
+    # Second button on the left side
 def produitsEvent():
     cleanRigthScreen()
     global rightcontent
@@ -147,10 +143,10 @@ def analysisEvent():
 
 leftFrame.columnconfigure(0, weight=1)
 
-titel = ctk.CTkLabel(leftFrame, text="gestion\ncommerciale", font=("Impact", 20, "bold"), text_color=buttonColor)
+titel = ctk.CTkLabel(leftFrame, text="Sales\nManager", font=("Impact", 20, "bold"), text_color=buttonColor)
 titel.grid( row=0, column=0, padx = 10, pady = (10, 30))
 
-        # ----- all the left buttons ------
+        # All left sidebar buttons
 
 buttonDash = ctk.CTkButton(leftFrame,
     text="dashboard",
@@ -161,7 +157,7 @@ buttonDash.grid(row=1, column=0, pady=(30, 10))
 
 button1 = ctk.CTkButton(
     leftFrame,
-    text="catégories",
+    text="categories",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command = categoriesEvent
@@ -169,7 +165,7 @@ button1 = ctk.CTkButton(
 button1.grid(row=2, column=0, pady=(30,10))
 
 button2 = ctk.CTkButton(leftFrame,
-    text="produits",
+    text="products",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command = produitsEvent
@@ -191,21 +187,21 @@ buttonClient = ctk.CTkButton(leftFrame,
 buttonClient.grid(row=5, column=0, pady=10)
 
 button4 = ctk.CTkButton(leftFrame,
-    text="commandes",
+    text="orders",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=commandesEvent)
 button4.grid(row=6, column=0, pady=10)
 
 button5 = ctk.CTkButton(leftFrame,
-    text="factures",
+    text="invoices",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=facturesEvent)
 button5.grid(row=7, column=0, pady=10)
 
 button6 = ctk.CTkButton(leftFrame,
-    text="ventes",
+    text="sales",
     fg_color="transparent",
     font=ctk.CTkFont("monospace", 14, "bold"),
     command=ventesEvent)

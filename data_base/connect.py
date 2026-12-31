@@ -144,6 +144,7 @@ class Database:
             statut_paiement ENUM('non_paye','partiel','paye') NOT NULL DEFAULT 'non_paye',
             remise          DECIMAL(5,2) NOT NULL DEFAULT 0.00,
             mode_paiement   ENUM('especes','carte','cheque','virement') NULL DEFAULT NULL,
+            montant_paye    DECIMAL(12,2) NOT NULL DEFAULT 0.00,
             CONSTRAINT fk_facture_commande
             FOREIGN KEY (id_commande) REFERENCES commande(id_commande)
             ON UPDATE CASCADE
