@@ -4,7 +4,7 @@ from tkinter import ttk, messagebox
 from data_base.cursorActions.categorieTable import categories
 from produitsScreen.productDb import ProductDb
 
-# theme 
+# theme
 theme = ctk.ThemeManager.theme
 accentColor = theme["CTkButton"]["fg_color"][1]
 hoverColor = theme["CTkButton"]["hover_color"][1]
@@ -36,23 +36,23 @@ class proScreen(ctk.CTkFrame):
         self.header.grid(row=0, column=0, padx=15, pady=(15, 5), sticky="ew")
         self.header.columnconfigure(0, weight=1)
 
-        self.title = ctk.CTkLabel(self.header, text="Produits", text_color=accentColor,
+        self.title = ctk.CTkLabel(self.header, text="Products", text_color=accentColor,
                                   font=("Impact", 28, "bold"))
         self.title.grid(row=0, column=0, sticky="w")
 
-        self.subtitle = ctk.CTkLabel(self.header, text="Gérez vos produits et surveillez le stock",
+        self.subtitle = ctk.CTkLabel(self.header, text="Manage your products and watch stock levels",
                                      text_color=("gray40", "gray60"), font=("Segoe UI", 13))
         self.subtitle.grid(row=1, column=0, sticky="w")
 
         self.countChip = ctk.CTkFrame(self.header, corner_radius=20, fg_color=accentColor)
         self.countChip.grid(row=0, column=1, rowspan=2, padx=(0, 8), sticky="e")
-        self.countLabel = ctk.CTkLabel(self.countChip, text="0 produit", text_color="white",
+        self.countLabel = ctk.CTkLabel(self.countChip, text="0 product", text_color="white",
                                        font=("Segoe UI", 13, "bold"))
         self.countLabel.pack(padx=16, pady=6)
 
         self.alertChip = ctk.CTkFrame(self.header, corner_radius=20, fg_color="#b03a2e")
         self.alertChip.grid(row=0, column=2, rowspan=2, sticky="e")
-        self.alertLabel = ctk.CTkLabel(self.alertChip, text="0 en alerte", text_color="white",
+        self.alertLabel = ctk.CTkLabel(self.alertChip, text="0 low stock", text_color="white",
                                        font=("Segoe UI", 13, "bold"))
         self.alertLabel.pack(padx=16, pady=6)
 
@@ -62,23 +62,23 @@ class proScreen(ctk.CTkFrame):
         for c in range(4):
             self.form.columnconfigure(c, weight=1)
 
-        # the first line:  reference, designation, categorie
-        self.reference = self.field(self.form, "Référence", "ex : P001", 0, 0)
-        self.designation = self.field(self.form, "Désignation", "ex : Jus d'orange 1L", 0, 1)
+        # the first line: reference, designation, category
+        self.reference = self.field(self.form, "Reference", "e.g. P001", 0, 0)
+        self.designation = self.field(self.form, "Name", "e.g. Orange Juice 1L", 0, 1)
 
-        ctk.CTkLabel(self.form, text="Catégorie", font=("Segoe UI", 12, "bold")
+        ctk.CTkLabel(self.form, text="Category", font=("Segoe UI", 12, "bold")
                      ).grid(row=0, column=2, columnspan=2, padx=8, pady=(10, 2), sticky="w")
-        self.catNames = self.bringCategories()     # list of categories name by the def in buttom
-        self.categorie = ctk.CTkComboBox(self.form, values=self.catNames if self.catNames else ["aucune categories"],
+        self.catNames = self.bringCategories()     # list of category names from the method below
+        self.categorie = ctk.CTkComboBox(self.form, values=self.catNames if self.catNames else ["no categories"],
                                          state="readonly", height=36, border_width=2)
-        self.categorie.set("Catégorie")
+        self.categorie.set("Category")
         self.categorie.grid(row=1, column=2, columnspan=2, padx=8, sticky="ew")
 
         # the second line: prices and quantities
-        self.prix_achat = self.field(self.form, "Prix d'achat", "0.00", 2, 0)
-        self.prix_vente = self.field(self.form, "Prix de vente", "0.00", 2, 1)
-        self.quantite_stock = self.field(self.form, "Quantité en stock", "0", 2, 2)
-        self.seuil_alerte = self.field(self.form, "Seuil d'alerte", "0", 2, 3)
+        self.prix_achat = self.field(self.form, "Cost Price", "0.00", 2, 0)
+        self.prix_vente = self.field(self.form, "Sale Price", "0.00", 2, 1)
+        self.quantite_stock = self.field(self.form, "Stock Quantity", "0", 2, 2)
+        self.seuil_alerte = self.field(self.form, "Alert Threshold", "0", 2, 3)
 
         # ----> buttons---
         self.btnBar = ctk.CTkFrame(self.form, fg_color="transparent")
@@ -86,22 +86,22 @@ class proScreen(ctk.CTkFrame):
         for c in range(4):
             self.btnBar.columnconfigure(c, weight=1)
 
-        self.addBtn = ctk.CTkButton(self.btnBar, text="Ajouter", height=38,
+        self.addBtn = ctk.CTkButton(self.btnBar, text="Add", height=38,
                                     font=ctk.CTkFont("monospace", 14, "bold"), command=self.addBntRun)
         self.addBtn.grid(row=0, column=0, padx=4, sticky="ew")
 
-        self.updateBtn = ctk.CTkButton(self.btnBar, text="Modifier", height=38,
+        self.updateBtn = ctk.CTkButton(self.btnBar, text="Update", height=38,
                                        border_width=2, border_color=accentColor,
                                        hover_color=hoverColor, text_color=("gray10", "gray90"),
                                        font=ctk.CTkFont("monospace", 14, "bold"), command=self.updateBntRun)
         self.updateBtn.grid(row=0, column=1, padx=4, sticky="ew")
 
-        self.deleteBtn = ctk.CTkButton(self.btnBar, text="Supprimer", height=38,
+        self.deleteBtn = ctk.CTkButton(self.btnBar, text="Delete", height=38,
                                        fg_color="#b03a2e", hover_color="#922b21",
                                        font=ctk.CTkFont("monospace", 14, "bold"), command=self.deleteBntRun)
         self.deleteBtn.grid(row=0, column=2, padx=4, sticky="ew")
 
-        self.newBtn = ctk.CTkButton(self.btnBar, text="Nouveau", height=38,
+        self.newBtn = ctk.CTkButton(self.btnBar, text="New", height=38,
                                     hover_color=("gray75", "gray30"),
                                     text_color=("gray30", "gray70"), command=self.clearForm)
         self.newBtn.grid(row=0, column=3, padx=4, sticky="ew")
@@ -142,12 +142,12 @@ class proScreen(ctk.CTkFrame):
                                   show="headings")
         self.table.heading("id", text="ID")
         self.table.heading("reference", text="Reference")
-        self.table.heading("designation", text="Designation")
-        self.table.heading("prix_achat", text="Prix d'achat")
-        self.table.heading("prix_vente", text="Prix de vente")
+        self.table.heading("designation", text="Name")
+        self.table.heading("prix_achat", text="Cost Price")
+        self.table.heading("prix_vente", text="Sale Price")
         self.table.heading("quantite_stock", text="Stock")
-        self.table.heading("seuil_alerte", text="Seuil")
-        self.table.heading("categorie", text="Catégorie")
+        self.table.heading("seuil_alerte", text="Alert")
+        self.table.heading("categorie", text="Category")
         self.table.column("id", width=50, anchor="center", stretch=False)
         self.table.column("reference", width=110)
         self.table.column("designation", width=220)
@@ -162,7 +162,7 @@ class proScreen(ctk.CTkFrame):
         self.scroll.grid(row=1, column=1, padx=(0, 10), pady=(0, 15), sticky="ns")
         self.table.configure(yscrollcommand=self.scroll.set)
 
-        # ألوان الصفوف: zebra + hover + حالة المخزون
+        # Row colors: zebra + hover + stock status
         self.table.tag_configure("even", background=baseColor)
         self.table.tag_configure("odd", background=cardColor)
         self.table.tag_configure("hover", background=hoverColor)
@@ -260,10 +260,10 @@ class proScreen(ctk.CTkFrame):
             self.rowStatus[item] = status
 
         n = len(products)
-        self.countLabel.configure(text=f"{n} produit{'s' if n > 1 else ''}")
-        self.alertLabel.configure(text=f"{alerts} en alerte")
+        self.countLabel.configure(text=f"{n} product{'s' if n > 1 else ''}")
+        self.alertLabel.configure(text=f"{alerts} low stock")
 
-    # كتفرغ الخانات فقط (ما كتلمس التحديد) -> كتستعملها onSelectd
+    # Clears only the inputs (keeps selection) -> used by onSelectd
     def clearFields(self):
         self.reference.delete(0, "end")
         self.designation.delete(0, "end")
@@ -271,9 +271,9 @@ class proScreen(ctk.CTkFrame):
         self.prix_vente.delete(0, "end")
         self.seuil_alerte.delete(0, "end")
         self.quantite_stock.delete(0, "end")
-        self.categorie.set("Catégorie")
+        self.categorie.set("Category")
 
-    # كتفرغ الخانات وكتلغي التحديد -> كتستعملها الأزرار
+    # Clears inputs and removes selection -> used by the buttons
     def clearForm(self):
         self.clearFields()
         self.table.selection_remove(*self.table.selection())
@@ -291,12 +291,12 @@ class proScreen(ctk.CTkFrame):
         self.refresh()
 
     def readForm(self):
-        """كيقرا الخانات ويرجع tuple، ولا None إلا كان فيها مشكل"""
+        """Reads the inputs and returns a tuple, or None if invalid."""
         catId = self.catMap.get(self.categorie.get())
         reference = self.reference.get().strip()
         designation = self.designation.get().strip()
         if not reference or not designation or not catId:
-            self.showMessage("Référence, désignation et catégorie sont obligatoires.", ok=False)
+            self.showMessage("Reference, name, and category are required.", ok=False)
             return None
         try:
             prixAchat = float(self.prix_achat.get().replace(",", "."))
@@ -304,7 +304,7 @@ class proScreen(ctk.CTkFrame):
             stock = int(self.quantite_stock.get())
             seuil = int(self.seuil_alerte.get())
         except ValueError:
-            self.showMessage("Prix, stock et seuil doivent être des nombres.", ok=False)
+            self.showMessage("Prices, stock, and threshold must be numbers.", ok=False)
             return None
         return reference, designation, prixAchat, prixVente, seuil, stock, catId
 
@@ -325,46 +325,48 @@ class proScreen(ctk.CTkFrame):
         if ok:
             self.clearForm()
             self.refresh()
-            self.showMessage("Produit ajouté.")
+            self.showMessage("Product added.")
         else:
-            self.showMessage("Échec de l'ajout (référence déjà utilisée ?).", ok=False)
+            self.showMessage("Failed to add (reference already used?).", ok=False)
+
     def updateBntRun(self):
         if self.selectedId is None:
-            self.showMessage("Sélectionnez un produit.", ok=False)
+            self.showMessage("Please select a product.", ok=False)
             return
         data = self.readForm()
         if data is None:
             return
         reference, designation, prixAchat, prixVente, seuil, stock, catId = data
         ok = self.proDb.UpdatePro(
-        self.selectedId,
-        newReference=reference,
-        newDesignation=designation,
-        newPrixV=prixVente,
-        newPrixCH=prixAchat,
-        newStock=stock,
-        newSeuil=seuil,
-        newCategories=catId,)
+            self.selectedId,
+            newReference=reference,
+            newDesignation=designation,
+            newPrixV=prixVente,
+            newPrixCH=prixAchat,
+            newStock=stock,
+            newSeuil=seuil,
+            newCategories=catId,
+        )
         if ok:
             self.clearForm()
             self.refresh()
-            self.showMessage("Produit modifié.")
+            self.showMessage("Product updated.")
         else:
-            self.showMessage("Échec de la modification.", ok=False)
+            self.showMessage("Failed to update product.", ok=False)
 
     def deleteBntRun(self):
         if self.selectedId is None:
-            self.showMessage("Sélectionnez un produit.", ok=False)
+            self.showMessage("Please select a product.", ok=False)
             return
         if messagebox.askyesno("Confirm Delete", "Are you sure you want to delete this product?"):
             if self.proDb.proDelete(self.selectedId):
                 self.clearForm()
                 self.refresh()
-                self.showMessage("Produit supprimé.")
+                self.showMessage("Product deleted.")
             else:
-                self.showMessage("Échec de la suppression.", ok=False)
+                self.showMessage("Failed to delete product.", ok=False)
 
-    # def for bring the categories
+    # Method to load the categories
     def bringCategories(self):
         self.catMap = {}
         for row in self.catDb.getCategories():
@@ -376,7 +378,7 @@ class proScreen(ctk.CTkFrame):
         if not selected:
             return
         values = self.table.item(selected[0], "values")
-        self.clearFields()                  # بدل clearForm، وبلا selection_set
+        self.clearFields()                  # instead of clearForm, without selection_set
         self.selectedId = int(values[0])
         self.reference.insert(0, values[1])
         self.designation.insert(0, values[2])

@@ -3,6 +3,8 @@ import threading
 
 import customtkinter as ctk
 
+from utils.exporters import exportTxt
+
 from analysisScreen.aiClient import LANGUAGES, askAI, buildPrompt
 from analysisScreen.analysisDb import AnalysisDb
 from analysisScreen.insights import buildInsights, insightsToText
@@ -28,6 +30,7 @@ class anaScreen(ctk.CTkFrame):
         self.resultQueue = queue.Queue()
         self.pollJob = None
         self.busy = False
+        self.aiText = ""
 
         # ============= the parent frame configure ==========
         self.columnconfigure(0, weight=1)
@@ -77,6 +80,9 @@ class anaScreen(ctk.CTkFrame):
         self.statusLabel = ctk.CTkLabel(self.controls, text="", font=("Segoe UI", 12), anchor="w")
         self.statusLabel.grid(row=0, column=4, padx=(8, 15), pady=12, sticky="ew")
 
+        ctk.CTkButton(self.controls, text="Export TXT", width=100, height=34,
+                      command=self.exportReport).grid(row=0, column=5, padx=(0, 15), pady=12)
+
         # ====== left card: calculated findings =========
         self.rulesCard = ctk.CTkFrame(self, fg_color=cardColor, corner_radius=15)
         self.rulesCard.grid(row=2, column=0, padx=(10, 5), pady=(5, 10), sticky="nsew")
@@ -113,6 +119,7 @@ class anaScreen(ctk.CTkFrame):
 
     # ============ A3: Calculated findings ============
     def runRules(self):
+        self.aiText = ""
         days = PERIODS[self.periodCombo.get()]
         self.report = self.db.getReport(days)
         sections = buildInsights(self.report)
@@ -160,6 +167,7 @@ class anaScreen(ctk.CTkFrame):
 
         if ok:
             self.setText(self.rightBox, text)
+            self.aiText = text
             self.setStatus("AI analysis ready. Always double-check it against the calculated findings.")
         else:
             self.setText(self.rightBox, text)            
@@ -170,3 +178,9 @@ class anaScreen(ctk.CTkFrame):
         if self.pollJob:
             self.after_cancel(self.pollJob)
         super().destroy()
+    
+    def exportReport(self):
+        sections = [("CALCULATED FINDINGS", self.rulesText)]
+        if self.aiText:                                # the export works even without AI
+            sections.append(("AI ANALYSIS", self.aiText))
+        exportTxt("stock_analysis", sections)

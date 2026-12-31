@@ -62,9 +62,7 @@ class StatsDb(Database):
     # Returns (total invoices, paid amount)
     def getCollection(self, since=None, idClient=None):
         where, params = self._invoiceWhere(since, idClient)
-        rows = self._fetch("SELECT COALESCE(SUM(f.montant_total), 0), "
-                           "COALESCE(SUM(CASE WHEN f.statut_paiement = 'paye' "
-                           "THEN f.montant_total ELSE 0 END), 0) "
+        rows = self._fetch("SELECT COALESCE(SUM(f.montant_total), 0), COALESCE(SUM(f.montant_paye), 0) "
                            "FROM facture f JOIN commande c ON c.id_commande = f.id_commande "
                            f"WHERE {where}", params)
         return (float(rows[0][0]), float(rows[0][1])) if rows else (0.0, 0.0)
