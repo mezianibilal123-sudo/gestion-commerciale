@@ -1,16 +1,13 @@
 # Gestion Commerciale
 
-Desktop application for managing a small business, built with Python and customtkinter.
+Desktop application for managing a small business, built with Python and `customtkinter`.
 
 ## Features
 
 - Manage categories and products
-- Manage stock
+- Manage stock and stock movements
 - Manage clients
-
-## Planned
-
-- Create and follow orders
+- Create and track orders
 - Generate invoices
 - Track sales
 
@@ -25,7 +22,7 @@ Desktop application for managing a small business, built with Python and customt
 
 ## Project Status
 
-🚧 In progress. Categories, products, stock and clients are done. Orders, invoices and sales are coming next.
+✅ Completed. Categories, products, stock, clients, orders, invoices, and sales tracking are all implemented.
 
 ## How to run
 
@@ -33,7 +30,7 @@ Desktop application for managing a small business, built with Python and customt
 2. Start **Apache** and **MySQL** from XAMPP.
 3. Clone the project:
 
-```
+```bash
 git clone https://github.com/mezianibilal123-sudo/gestion-commerciale.git
 ```
 
